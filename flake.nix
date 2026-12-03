@@ -22,19 +22,21 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # `agent-skill-flake` is the builder library, not a skill — it provides the
+    # `agent-skills-nix` is the builder library, not a skill — it provides the
     # `flakeModules.devshellSkills` flake-parts module that wires the dev-shell
     # skill set in below. That module bundles numtide/devshell, so this flake
     # needs no `devshell` input of its own. The skill sources themselves are NOT
     # inputs here: they live only in the `skills-devshell/` sub-flake's lock,
     # which this dev shell invokes at RUNTIME (never as a root input), keeping
     # this flake a leaf with zero skill inputs.
-    agent-skill-flake = {
-      url = "github:nhooey/agent-skill-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.systems.follows = "systems";
-      inputs.flake-parts.follows = "flake-parts";
-      inputs.treefmt-nix.follows = "treefmt-nix";
+    agent-skills-nix = {
+      url = "github:nhooey/agent-skills-nix";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        systems.follows = "systems";
+        flake-parts.follows = "flake-parts";
+        treefmt-nix.follows = "treefmt-nix";
+      };
     };
   };
 
@@ -54,14 +56,14 @@
         # Bundles numtide/devshell + the whole dev-shell skills convention
         # (motd, install-skills startup, the ci/dev/maintenance command trio,
         # and the reap-skills/update-skills-devshell pair). Configured via the
-        # `agent-skill-flake.devshellSkills` options block below.
-        inputs.agent-skill-flake.flakeModules.devshellSkills
+        # `agent-skills-nix.devshellSkills` options block below.
+        inputs.agent-skills-nix.flakeModules.devshellSkills
         treefmt-nix.flakeModule
       ];
 
       # nix-gstack's own motd (the pancake banner), which replaces the
       # module's generated banner.
-      agent-skill-flake.devshellSkills = {
+      agent-skills-nix.devshellSkills = {
         name = "nix-gstack";
         motd = ''
           {bold}{14}🥞 Entering nix-gstack dev shell{reset}
@@ -90,14 +92,14 @@
           ) (lib.attrNames (lib.filterAttrs (_: type: type == "directory") (builtins.readDir src)));
 
           # One `agent-skill-garrytan-<name>` package per skill, from its
-          # rendered folder, so an agent-skill-flake consumer can list nix-gstack
+          # rendered folder, so an agent-skills-nix consumer can list nix-gstack
           # as a source and pick skills by name, with a `prefix` if it wants one.
           skillPackages = lib.foldl' (
             acc: name:
             acc
             //
               lib.filterAttrs (key: _: lib.hasPrefix "agent-skill-" key)
-                (inputs.agent-skill-flake.lib.mkSkillFlake {
+                (inputs.agent-skills-nix.lib.mkSkillFlake {
                   inherit nixpkgs;
                   skillName = name;
                   source.owner = "garrytan";
