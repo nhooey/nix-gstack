@@ -5,7 +5,7 @@ intended to be pulled into an NUR Packages repository.
 
 ## What's here
 
-- `flake.nix` — flake-parts skeleton importing agent-skill-flake's
+- `flake.nix` — flake-parts skeleton importing agent-skills-nix's
   `devshellSkills` module (which brings
   [devshell](https://github.com/numtide/devshell) and the skills commands)
   and [treefmt-nix](https://github.com/numtide/treefmt-nix) (nixfmt only),
@@ -55,13 +55,13 @@ nix-gstack pin          # re-pin gstack to upstream HEAD (--help for options)
 }
 ```
 
-### Installing chosen skills with agent-skill-flake
+### Installing chosen skills with agent-skills-nix
 
 Each skill is also a package, `agent-skill-garrytan-<name>`, rendered so that
 the paths it would take from `~/.claude/skills/gstack` point into the Nix store
 instead. No `gstack` folder is installed, and nothing is written outside Nix
 except gstack's own runtime state in `~/.gstack`. List nix-gstack as a source
-of agent-skill-flake's `mkDevshellSkillsFlake` and pick skills by name:
+of agent-skills-nix's `mkDevshellSkillsFlake` and pick skills by name:
 
 ```nix
 {

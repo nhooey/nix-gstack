@@ -21,7 +21,7 @@
 #      path a skill would take from ~/.claude/skills/gstack then points at
 #      the copy in the store, including the SKILL.md files that /autoplan
 #      reads for the other reviews, so no `gstack` folder is needed among
-#      the installed skills. flake.nix makes one agent-skill-flake package
+#      the installed skills. flake.nix makes one agent-skills-nix package
 #      of each skill.
 #
 #   4. `gstack-setup` (the file's output) — activation wrapper. Copies
